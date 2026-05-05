@@ -1,0 +1,473 @@
+Untitled TEXT file.txt
+           <!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norsk BitforBit: Sterke Verb Quiz</title>
+    <style>
+        :root {
+            /* --- HOVEDFARGER --- */
+            --bit-primary: #6B5B95;        /* Signatur lilla */
+            --bit-secondary: #9885BC;      /* Aksent lilla */
+            --bit-text: #1E293B;           /* Nesten sort for tekst */
+
+            /* --- GRADIENT BAKGRUNN (Balansert lys) --- */
+            --bit-bg-dark: #E2DDF0;        /* Mørkeste punkt i hjørnet */
+            --bit-bg-medium: #F0EDF7;      /* Overgangsfarge */
+            --bit-bg-light: #FFFFFF;       /* Senter/Spotlight */
+            
+            /* Samlet gradient-variabel */
+            --bit-gradient: radial-gradient(
+                circle at 0% 0%, 
+                var(--bit-bg-light) 0%, 
+                var(--bit-bg-medium) 45%, 
+                var(--bit-bg-dark) 100%
+            );
+
+            /* --- SYSTEMFARGER --- */
+            --bit-card: #FFFFFF;           /* Bakgrunn på bokser */
+            --bit-card-inner: #F9F8FF;     /* Bakgrunn inni bokser/kort */
+            --bit-success: #22C55E;        /* Grønn for riktig svar */
+            --bit-error: #EF4444;          /* Rød for feil svar */
+            --bit-border: #E2E8F0;         /* Grå for linjer/rammer */
+            --bit-warning: #F59E0B;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bit-gradient);
+            color: var(--bit-text);
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px; /* Litt bredere for å passe med tabell-estetikk */
+            background: var(--bit-card);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 30px;
+            border: 1px solid var(--bit-border);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--bit-primary);
+            font-size: 24px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--bit-secondary);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        .subtitle {
+            color: var(--bit-text);
+            font-size: 14px;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        /* Verb-kortet */
+        .verb-card {
+            background-color: var(--bit-card-inner);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 6px solid var(--bit-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+            text-align: left;
+        }
+
+        .verb-inf {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--bit-primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .verb-trans {
+            font-style: italic;
+            color: #64748B;
+            font-size: 15px;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-weight: 600;
+            color: var(--bit-secondary);
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* Alternativ-knapper */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .option-btn {
+            background-color: var(--bit-card);
+            border: 2px solid var(--bit-border);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--bit-text);
+            font-weight: 500;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--bit-secondary);
+            background-color: #f3f0fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(107, 91, 149, 0.1);
+        }
+
+        /* Tilstander for svar */
+        .option-btn.correct {
+            background-color: var(--bit-success);
+            color: white;
+            border-color: var(--bit-success);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--bit-error);
+            color: white;
+            border-color: var(--bit-error);
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Tilbakemelding og neste knapp */
+        .feedback-area {
+            min-height: 24px;
+            margin-top: 20px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .next-btn {
+            background-color: var(--bit-primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .next-btn:hover {
+            background-color: var(--bit-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: #64748B;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--bit-border);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--bit-primary), var(--bit-secondary));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Resultat skjerm */
+        .result-screen {
+            display: none;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--bit-gradient);
+            color: var(--bit-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 4px solid var(--bit-card);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .result-message {
+            font-size: 18px;
+            color: var(--bit-primary);
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .restart-btn {
+            background-color: var(--bit-success);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: background 0.3s;
+        }
+
+        .restart-btn:hover {
+            background-color: #1a9e4e;
+        }
+
+        /* Responsivitet */
+        @media (max-width: 600px) {
+            body { padding: 15px; }
+            .container { padding: 20px; }
+            .options-grid { grid-template-columns: 1fr; }
+            .verb-inf { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- QUIZ SKJERM -->
+<div class="container" id="quiz-screen">
+    <h1>Sterke Verb</h1>
+    <p class="subtitle">Leksjon 1: Gruppe I (227 verb totalt)</p>
+
+    <div class="verb-card">
+        <span class="verb-inf" id="verb-inf">Laster...</span>
+        <span class="verb-trans" id="verb-trans">...</span>
+        <div class="question-text" id="question-text">Hva er preteritum?</div>
+    </div>
+
+    <div class="options-grid" id="options-container">
+        <!-- Knapper genereres via JS -->
+    </div>
+
+    <div class="feedback-area" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Neste spørsmål</button>
+
+    <div class="progress-container">
+        <div class="progress-text">
+            <span>Spørsmål</span>
+            <span id="progress-count">1 / 10</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+    </div>
+</div>
+
+<!-- RESULTAT SKJERM -->
+<div class="container result-screen" id="result-screen">
+    <h1>Oppgave Fullført!</h1>
+    <div class="score-circle" id="final-score">0/10</div>
+    <p class="result-message" id="result-message">Bra jobbet!</p>
+    <button class="restart-btn" onclick="restartQuiz()">Prøv igjen</button>
+</div>
+
+<script>
+    // Utvalg av verb (kan utvides til 227)
+    const verbs = [
+        { inf: "bite", pret: "bet", part: "bitt", trans: "to bite" },
+        { inf: "bli", pret: "ble", part: "blitt", trans: "to become" },
+        { inf: "dra", pret: "dro", part: "dratt", trans: "to go/leave" },
+        { inf: "finne", pret: "fant", part: "funnet", trans: "to find" },
+        { inf: "gi", pret: "gav", part: "gitt", trans: "to give" },
+        { inf: "gå", pret: "gikk", part: "gått", trans: "to walk/go" },
+        { inf: "ha", pret: "hadde", part: "hatt", trans: "to have" },
+        { inf: "komme", pret: "kom", part: "kommet", trans: "to come" },
+        { inf: "se", pret: "så", part: "sett", trans: "to see" },
+        { inf: "ta", pret: "tok", part: "tatt", trans: "to take" },
+        { inf: "være", pret: "var", part: "vært", trans: "to be" },
+        { inf: "skrive", pret: "skrev", part: "skrevet", trans: "to write" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let shuffledVerbs = [];
+    let isAnswered = false;
+
+    // Bland array (Fisher-Yates)
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initQuiz() {
+        shuffledVerbs = shuffleArray(verbs);
+        currentQuestion = 0;
+        score = 0;
+        document.getElementById('quiz-screen').style.display = 'block';
+        document.getElementById('result-screen').style.display = 'none';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isAnswered = false;
+        const verb = shuffledVerbs[currentQuestion];
+        
+        // 50% sjanse for preteritum eller partisipp
+        const isPreteritum = Math.random() > 0.5;
+        const targetType = isPreteritum ? 'Preteritum' : 'Perfektum Partisipp';
+        const correctAnswer = isPreteritum ? verb.pret : verb.part;
+
+        // Oppdater UI
+        document.getElementById('verb-inf').textContent = `å ${verb.inf}`;
+        document.getElementById('verb-trans').textContent = `(${verb.trans})`;
+        document.getElementById('question-text').textContent = `Hva er ${targetType}?`;
+        document.getElementById('feedback').textContent = '';
+        document.getElementById('feedback').style.color = 'inherit';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        // Oppdater progress
+        document.getElementById('progress-count').textContent = `${currentQuestion + 1} / ${shuffledVerbs.length}`;
+        const progressPercent = ((currentQuestion) / shuffledVerbs.length) * 100;
+        document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
+        // Generer svaralternativer
+        let options = [correctAnswer];
+        const allForms = verbs.flatMap(v => [v.pret, v.part]);
+        
+        while (options.length < 4) {
+            const randomForm = allForms[Math.floor(Math.random() * allForms.length)];
+            if (!options.includes(randomForm) && randomForm !== correctAnswer) {
+                options.push(randomForm);
+            }
+        }
+        options = shuffleArray(options);
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.onclick = () => checkAnswer(btn, opt, correctAnswer, verb);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(btn, selected, correct, verb) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const buttons = document.querySelectorAll('.option-btn');
+        const feedback = document.getElementById('feedback');
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            feedback.textContent = `Riktig! ${verb.inf} → ${verb.pret} → ${verb.part}`;
+            feedback.style.color = 'var(--bit-success)';
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            // Vis hvilket som var riktig
+            buttons.forEach(b => {
+                if (b.textContent === correct) {
+                    b.classList.add('correct');
+                }
+            });
+            feedback.textContent = `Feil. Riktig svar er: ${correct}`;
+            feedback.style.color = 'var(--bit-error)';
+        }
+
+        // Deaktiver alle knapper slik at man ikke kan svare flere ganger
+        buttons.forEach(b => b.disabled = true);
+        
+        // Vis "Neste spørsmål"-knappen
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        
+        if (currentQuestion < shuffledVerbs.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        const finalScoreElement = document.getElementById('final-score');
+        finalScoreElement.textContent = `${score}/${shuffledVerbs.length}`;
+        
+        const messageElement = document.getElementById('result-message');
+        const percentage = (score / shuffledVerbs.length) * 100;
+        
+        if (percentage === 100) {
+            messageElement.textContent = "Perfekt! Du er en mester på sterke verb! 🌟";
+        } else if (percentage >= 70) {
+            messageElement.textContent = "Bra jobbet! Du har god kontroll! 👍";
+        } else if (percentage >= 50) {
+            messageElement.textContent = "Nokså bra! Fortsett å øve! 💪";
+        } else {
+            messageElement.textContent = "Øvelse gjør mester. Prøv igjen! 📚";
+        }
+    }
+
+    function restartQuiz() {
+        initQuiz();
+    }
+
+    // Start quisen automatisk når siden lastes
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
